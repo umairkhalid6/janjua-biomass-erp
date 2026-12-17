@@ -13,6 +13,8 @@ import {
   toDateInputValue,
 } from "@/lib/format";
 import { paginate, parseNumberParam } from "@/lib/pagination";
+import { getBagsInStock } from "@/lib/stock";
+import { StockBadge } from "@/components/stock-badge";
 import { MonthPicker } from "@/components/month-picker";
 import { DeleteButton } from "@/components/delete-button";
 import { EditDialog } from "@/components/edit-dialog";
@@ -76,7 +78,8 @@ export default async function SalesPage({
   // Everyone sees the full month's sales. What differs is the detail: an
   // operator gets the money columns only on rows they entered themselves —
   // other users' rows show just invoice #, date, customer and bags.
-  const [sales, customers] = await Promise.all([
+  const [bagsInStock, sales, customers] = await Promise.all([
+    getBagsInStock(),
     prisma.pelletSale.findMany({
       where: { date: { gte, lte } },
       include: { customer: true, payments: { select: { amount: true } } },
@@ -165,11 +168,13 @@ export default async function SalesPage({
         </Suspense>
       </div>
 
+      <StockBadge bags={bagsInStock} />
+
       <section className="rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
         <h2 className="mb-3 text-sm font-semibold text-neutral-900 dark:text-neutral-50">
           Record Sale
         </h2>
-        <CreateSaleForm customers={customerOptions} />
+        <CreateSaleForm customers={customerOptions} bagsInStock={bagsInStock} />
       </section>
 
       <section className="rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">

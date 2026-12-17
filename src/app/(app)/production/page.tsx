@@ -11,6 +11,8 @@ import {
   toDateInputValue,
 } from "@/lib/format";
 import { paginate } from "@/lib/pagination";
+import { getBagsInStock } from "@/lib/stock";
+import { StockBadge } from "@/components/stock-badge";
 import { MonthPicker } from "@/components/month-picker";
 import { DeleteButton } from "@/components/delete-button";
 import { EditDialog } from "@/components/edit-dialog";
@@ -56,7 +58,8 @@ export default async function ProductionPage({
   const notesQuery = sp.q?.trim().toLowerCase() ?? "";
   const hasFilters = Boolean(shift || userId || notesQuery);
 
-  const [rows, users] = await Promise.all([
+  const [bagsInStock, rows, users] = await Promise.all([
+    getBagsInStock(),
     prisma.productionDay.findMany({
       where: { date: { gte, lte } },
       orderBy: { date: "desc" },
@@ -136,6 +139,8 @@ export default async function ProductionPage({
           <MonthPicker value={month} allowCustomRange />
         </Suspense>
       </div>
+
+      <StockBadge bags={bagsInStock} />
 
       {/* Add / Edit form */}
       <section className="rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">

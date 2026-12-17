@@ -186,8 +186,10 @@ function QuickAddCustomer({
 
 export function CreateSaleForm({
   customers,
+  bagsInStock,
 }: {
   customers: CustomerOption[];
+  bagsInStock: number;
 }) {
   const [state, action] = useActionState<ActionState, FormData>(createSale, {});
   const [localCustomers, setLocalCustomers] = useState(customers);
@@ -272,6 +274,12 @@ export function CreateSaleForm({
           className={input}
         />
         <KgHint bags={bags} bagKg={bagKg} />
+        {Number(bags) > bagsInStock && (
+          <p className="mt-1 text-[11px] font-medium text-amber-600 dark:text-amber-400">
+            ⚠ Only {bagsInStock.toLocaleString()} bags in stock — this sale
+            exceeds it. You can still save.
+          </p>
+        )}
       </div>
       <div>
         <label className="mb-1 block text-xs font-medium text-neutral-600 dark:text-neutral-400">

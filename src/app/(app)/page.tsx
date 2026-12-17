@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth-helpers";
+import { getBagsInStock } from "@/lib/stock";
 import {
   formatDateRangeLabel,
   formatPKR,
@@ -63,7 +64,8 @@ export default async function DashboardPage({
   const trendStart = grainWindowStart(grain, trendBuckets);
 
   // --- ADMIN dashboard ---
-  const [summaryRows, balanceRows, trendRows] = await Promise.all([
+  const [bagsInStock, summaryRows, balanceRows, trendRows] = await Promise.all([
+    getBagsInStock(),
     prisma.$queryRaw<PeriodTotalsRow[]>`
       SELECT
         COALESCE(SUM(sales_revenue), 0)               AS sales_revenue,
@@ -148,6 +150,12 @@ export default async function DashboardPage({
           tone={profit >= 0 ? "green" : "red"}
         />
         <StatCard label="Production" value={`${bagsProduced.toLocaleString()}`} sub="bags produced" tone="slate" />
+        <StatCard
+          label="Bags in Stock"
+          value={bagsInStock.toLocaleString()}
+          sub="on hand now (all time)"
+          tone={bagsInStock < 0 ? "red" : "green"}
+        />
       </div>
 
       {/* Contractor balance + profit trend */}

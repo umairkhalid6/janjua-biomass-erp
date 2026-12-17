@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { requireUser, requireAdmin } from "@/lib/auth-helpers";
 import { parseDateInput } from "@/lib/format";
 import { LOADING_CHARGE_PER_BAG, parseBagSize } from "@/lib/constants";
+import { getBagsInStock } from "@/lib/stock";
 
 export type ActionState = { error?: string; ok?: string };
 
@@ -83,14 +84,22 @@ export async function createSale(
   });
 
   revalidatePath("/sales");
+  revalidatePath("/production");
+  revalidatePath("/");
   revalidatePath("/customers");
   revalidatePath(`/customers/${customerId}`);
   revalidatePath("/reports/customers");
+  // Warn (never block) when this sale takes stock below zero.
+  const stockAfter = await getBagsInStock();
+  const warning =
+    stockAfter < 0
+      ? ` Warning: stock is now ${stockAfter.toLocaleString()} bags — sales exceed production.`
+      : "";
   return {
     ok:
-      amountReceived > 0
+      (amountReceived > 0
         ? "Sale and payment recorded."
-        : "Sale recorded.",
+        : "Sale recorded.") + warning,
   };
 }
 
